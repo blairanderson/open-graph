@@ -21,6 +21,7 @@ module Api
       snippet = Snippet.new(default_snippet_attributes.merge(snippet_params))
 
       if snippet.save
+        session[:snippet_id] = snippet.id
         render json: serialize(snippet), status: :created
       else
         render json: { errors: snippet.errors.full_messages }, status: :unprocessable_entity
@@ -81,4 +82,3 @@ module Api
     CSS
   end
 end
-
