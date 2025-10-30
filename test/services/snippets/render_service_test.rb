@@ -6,12 +6,17 @@ class Snippets::RenderServiceTest < ActiveSupport::TestCase
   end
 
   test "injects tailwind and sanitized body" do
-    service = Snippets::RenderService.new(snippet: @snippet, assigns: { "title" => "Howdy" })
-    html = service.call
+    compiler = Object.new
+    compiler.define_singleton_method(:call) { "body { color: red; }" }
 
-    assert_includes html, "tailwind.min.css"
-    assert_includes html, "Howdy"
-    refute_includes html, "<script>"
+    Snippets::TailwindCompiler.stub(:new, ->(**_kwargs) { compiler }) do
+      service = Snippets::RenderService.new(snippet: @snippet, assigns: { "title" => "Howdy" })
+      html = service.call
+
+      assert_includes html, "Howdy"
+      assert_includes html, "body { color: red; }"
+      refute_includes html, "<script>"
+    end
   end
 
   test "raises rendering error for invalid template" do
@@ -25,9 +30,15 @@ class Snippets::RenderServiceTest < ActiveSupport::TestCase
 
   test "strips script tags from css" do
     @snippet.css_content = "body { color: red; } </style><script>alert('x')</script>"
-    html = Snippets::RenderService.new(snippet: @snippet).call
+    compiler = Object.new
+    compiler.define_singleton_method(:call) do
+      raise Snippets::TailwindCompiler::CompilationError, "boom"
+    end
 
-    refute_includes html, "<script>alert('x')</script>"
+    Snippets::TailwindCompiler.stub(:new, ->(**_kwargs) { compiler }) do
+      html = Snippets::RenderService.new(snippet: @snippet).call
+
+      refute_includes html, "<script>alert('x')</script>"
+    end
   end
 end
-

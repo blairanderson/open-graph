@@ -6,12 +6,18 @@ class Snippets::RenderControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "renders snippet with query params" do
-    get render_snippet_url(@snippet.slug), params: { title: "Howdy", description: "Friend" }
+    compiler = Object.new
+    compiler.define_singleton_method(:call) { "body { color: red; }" }
 
-    assert_response :success
-    assert_includes response.body, "Howdy"
-    assert_includes response.body, "Friend"
-    refute_includes response.body, "<script>"
+    Snippets::TailwindCompiler.stub(:new, ->(**_kwargs) { compiler }) do
+      get render_snippet_url(@snippet.slug), params: { title: "Howdy", description: "Friend" }
+
+      assert_response :success
+      assert_includes response.body, "Howdy"
+      assert_includes response.body, "Friend"
+      assert_includes response.body, "body { color: red; }"
+      refute_includes response.body, "<script>"
+    end
   end
 
   test "returns 404 for missing snippet" do
@@ -23,10 +29,14 @@ class Snippets::RenderControllerTest < ActionDispatch::IntegrationTest
   test "returns error markup for invalid liquid" do
     @snippet.update!(html_content: "{% invalid %}")
 
-    get render_snippet_url(@snippet.slug)
+    compiler = Object.new
+    compiler.define_singleton_method(:call) { "" }
 
-    assert_response :unprocessable_entity
-    assert_includes response.body, "Template Rendering Error"
+    Snippets::TailwindCompiler.stub(:new, ->(**_kwargs) { compiler }) do
+      get render_snippet_url(@snippet.slug)
+
+      assert_response :unprocessable_entity
+      assert_includes response.body, "Template Rendering Error"
+    end
   end
 end
-

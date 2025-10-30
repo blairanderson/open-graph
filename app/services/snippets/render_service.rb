@@ -2,7 +2,6 @@ module Snippets
   class RenderService
     class RenderingError < StandardError; end
 
-    TAILWIND_CDN = "https://cdn.jsdelivr.net/npm/tailwindcss@3.4.13/dist/tailwind.min.css".freeze
     VIEWPORT_META = '<meta name="viewport" content="width=device-width, initial-scale=1" />'.freeze
 
     SAFE_TAGS = %w[
@@ -28,9 +27,8 @@ module Snippets
           <head>
             <meta charset="utf-8" />
             #{VIEWPORT_META}
-            <link rel="stylesheet" href="#{TAILWIND_CDN}" />
             <style>
-#{safe_css}
+#{compiled_css}
             </style>
           </head>
           <body class="min-h-screen">#{sanitized_body}</body>
@@ -48,6 +46,15 @@ module Snippets
       sanitizer.sanitize(rendered_body, tags: SAFE_TAGS, attributes: SAFE_ATTRIBUTES)
     end
 
+    def compiled_css
+      @compiled_css ||= begin
+        Snippets::TailwindCompiler.new(html: rendered_body, css: snippet.css_content).call
+      rescue Snippets::TailwindCompiler::CompilationError => e
+        Rails.logger.warn("Tailwind compilation failed: #{e.message}") if defined?(Rails.logger)
+        safe_css
+      end
+    end
+
     def rendered_body
       @rendered_body ||= liquid_template.render(assigns, strict_variables: false, strict_filters: false)
     end
@@ -61,4 +68,3 @@ module Snippets
     end
   end
 end
-
