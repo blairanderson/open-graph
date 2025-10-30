@@ -1,0 +1,20 @@
+---
+description: Use Rails G `rails generate` for creating models, migrations, mailers, etc -  must be made with rails generation cli
+globs: 
+alwaysApply: true
+---
+
+# Use `rails g` command-line-interface for creating migrations
+
+Migrations are needed to:
+
+- add / remove indexes
+- add / remove columns
+- create tables
+- create models (with tables)
+
+I don't want you to create migrations manually (by creating a file). 
+
+You must use `bin/rails generate model {ModelName}` for creating models & tables
+
+You must use `bin/rails generate migration {summary_of_migration_changes} *optional_column_names:column_types` for creating migration files to add/remove columns and indexes.

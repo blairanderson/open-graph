@@ -1,0 +1,16 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+# Command Line Rejection List
+
+## Rails command RejectList
+
+- rails server (do not ever run rails console)
+- rails console (do not ever run rails console)
+
+## Bun command RejectList
+
+- bun run dev (this is part of our dev workflow - its always running and watching)

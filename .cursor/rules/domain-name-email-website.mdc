@@ -1,0 +1,7 @@
+---
+description: email domain is NOT the web app domain
+globs:
+alwaysApply: true
+---
+
+# Our Website is [www.open-graph.com](www.open-graph.com)

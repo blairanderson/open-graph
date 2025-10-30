@@ -1,0 +1,14 @@
+---
+alwaysApply: true
+---
+
+# For testing Email - always use ActionMailer::Base directly
+
+```ruby
+ActionMailer::Base.mail(
+    to: "blair@andersonassociates.net",
+    from: "yolo@forms.rizzness.com",
+    subject: "test #{Time.now}",
+    body: "test #{Time.now}"
+    ).deliver_now
+```

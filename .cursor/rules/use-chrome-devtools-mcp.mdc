@@ -1,0 +1,19 @@
+# Use Chrome DevTools MCP whenever possible
+
+Chrome DevTools is the preferred Model Context Protocol (MCP) server for this project. Whenever you need to inspect, debug, or automate browser interactions, connect to the Chrome DevTools MCP instead of other tooling when it is available.
+
+## Launching the browser
+- Run:
+  ```bash
+  google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.config/google-chrome"
+  ```
+
+## Installing or ensuring the MCP is registered
+- Add or update the server configuration with:
+  ```bash
+  claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest -u http://localhost:9222
+  ```
+
+## Usage guidance
+- Prefer using the Chrome DevTools MCP for browser automation, DOM inspection, network analysis, or JavaScript execution tasks.
+- If multiple MCP servers are available, default to Chrome DevTools unless there is a clear reason to choose another server.

@@ -1,0 +1,16 @@
+{
+  "name": "open-graph-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun build frontend/SnippetPlayground --outdir=vendor/javascript/apps --target=browser --format=esm --minify --watch",
+    "build": "bun build frontend/SnippetPlayground --outdir=vendor/javascript/apps --target=browser --format=esm --minify --production"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "^6.3.0",
+    "@codemirror/lang-html": "^6.4.0",
+    "@uiw/react-codemirror": "^4.23.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

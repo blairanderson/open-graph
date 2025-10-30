@@ -1,0 +1,46 @@
+<header class="w-full z-40 bg-white/90 backdrop-blur shadow">
+  <nav class="container mx-auto flex items-center justify-between h-20 px-5">
+    <!-- Brand/logo -->
+    <a href="/" class="flex items-center gap-3 text-gray-900 font-bold text-xl hover:text-indigo-600 transition">
+      <img src="/icon.svg" alt="Open Graph Logo" class="h-8 w-8">
+      <span class="tracking-tight">Open Graph</span>
+    </a>
+    <!-- Navigation links -->
+    <div class="hidden md:flex gap-8">
+      <a href="/playground" class="text-gray-600 hover:text-indigo-600 font-medium transition">Playground</a>
+      <a href="/render/featured" class="text-gray-600 hover:text-indigo-600 font-medium transition">Gallery</a>
+      <a href="https://www.open-graph.com/docs" target="_blank" rel="noopener" class="text-gray-600 hover:text-indigo-600 font-medium transition">Docs</a>
+      <a href="mailto:hello@open-graph.com" class="text-gray-600 hover:text-indigo-600 font-medium transition">Contact</a>
+    </div>
+    <!-- Actions (right) -->
+    <div class="flex items-center gap-2">
+      <a href="/playground" class="hidden sm:inline-flex bg-indigo-600 text-white rounded-lg px-5 py-2 font-semibold shadow hover:bg-indigo-700 transition">
+        Try Playground
+      </a>
+      <button id="mobile-menu-btn" type="button" aria-label="Open Menu" class="md:hidden inline-flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        <svg class="h-6 w-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <!-- Mobile navigation -->
+  <div id="mobile-menu" class="md:hidden hidden px-5 pb-4 bg-white/95 border-t border-gray-100 shadow-sm">
+    <div class="flex flex-col gap-3 mt-2">
+      <a href="/playground" class="text-gray-700 hover:text-indigo-600 font-medium transition py-2">Playground</a>
+      <a href="/render/featured" class="text-gray-700 hover:text-indigo-600 font-medium transition py-2">Gallery</a>
+      <a href="https://www.open-graph.com/docs" target="_blank" rel="noopener" class="text-gray-700 hover:text-indigo-600 font-medium transition py-2">Docs</a>
+      <a href="mailto:hello@open-graph.com" class="text-gray-700 hover:text-indigo-600 font-medium transition py-2">Contact</a>
+    </div>
+  </div>
+  <script>
+    // Simple menu toggle for mobile nav
+    document.addEventListener("DOMContentLoaded", function() {
+      var btn = document.getElementById("mobile-menu-btn");
+      var menu = document.getElementById("mobile-menu");
+      if (btn && menu) {
+        btn.addEventListener("click", function() {
+          menu.classList.toggle("hidden");
+        });
+      }
+    });
+  </script>
+</header>

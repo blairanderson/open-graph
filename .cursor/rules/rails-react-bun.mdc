@@ -1,0 +1,110 @@
+---
+alwaysApply: true
+---
+
+see [https://github.com/rails/importmap-rails?tab=readme-ov-file#selectively-importing-modules](https://github.com/rails/importmap-rails?tab=readme-ov-file#selectively-importing-modules)
+
+## React application conventions
+
+- **Location**: Each app lives in `frontend/<AppName>` (PascalCase folder).
+- **Entry**: App exposes `mount(el)` from `index.jsx` that renders the top-level component with `createRoot(el).render(<App />)`.
+- **Top component**: `frontend/<AppName>/<AppName>.jsx` exports default React component.
+- **Output**: Bundled ESM is emitted under `vendor/javascript/apps/<AppName>/index.js`.
+- **Import alias**: Pin as `apps/<app_name>` (kebab/snake acceptable) to `apps/<AppName>/index.js` in `config/importmap.rb`.
+- **Mount point**: Create new entry point `app/javascript/appname.js`, import the alias and mount on an element id you control (e.g., `#yard-area-calculator`).
+- **pin the mount point** `pin "appname", to: "appname.js", preload: false`
+- **Include javascript_import_module_tag** <%= javascript_import_module_tag "appname" %> where you want the application
+
+## Directory template
+
+```
+frontend/
+  <AppName>/
+    index.jsx            # exports mount(el)
+    <AppName>.jsx        # default React component
+```
+
+### index.jsx (pattern)
+
+```jsx
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./<AppName>.jsx";
+
+export function mount(el) {
+  createRoot(el).render(<App />);
+}
+```
+
+## Build & scripts (Bun)
+
+- We use Bun for bundling. Do not use webpack/vite.
+- Add each new app folder to the build scripts in `package.json`:
+
+```json
+{
+  "scripts": {
+    "dev": "bun build frontend/CostCalculatorModal frontend/YardAreaCalculator --outdir=vendor/javascript/apps --target=browser --format=esm --minify --watch",
+    "build": "bun build frontend/CostCalculatorModal frontend/YardAreaCalculator --outdir=vendor/javascript/apps --target=browser --format=esm --minify --production"
+  }
+}
+```
+
+- Dev process is run via `Procfile.dev` with `js: bun install && bun run dev`.
+
+## Importmap pin
+
+Add a pin in `config/importmap.rb` for each app:
+
+```ruby
+pin "apps/<alias>", to: "apps/<AppName>/index.js"
+```
+
+Example:
+
+```ruby
+pin "apps/yard_area_calculator", to: "apps/YardAreaCalculator/index.js"
+```
+
+## Wiring in Rails
+
+Create `app/javascript/yardareacalc.js` import and mount conditionally on presence of the mount element:
+
+```js
+import * as YardArea from "apps/yard_area_calculator";
+
+document.addEventListener("turbo:load", () => {
+  const yardEl = document.getElementById("yard-area-calculator");
+  if (yardEl) YardArea.mount(yardEl);
+});
+```
+
+Place a container in the relevant view:
+
+```html
+<div id="yard-area-calculator"></div>
+<%= javascript_import_module_tag "yardareacalc" # same as new javascript
+filename %>
+```
+
+## Naming conventions
+
+- Folder: `PascalCase` (e.g., `YardAreaCalculator`).
+- Import alias: `apps/<lowercase_or_kebab>` for clarity in `application.js`.
+- Element id: `kebab-case` (e.g., `yard-area-calculator`).
+
+## Dependencies
+
+- Use React 19 (`react`, `react-dom`). Keep dependencies minimal; prefer standard DOM APIs.
+- Tailwind classes are available via the Rails pipeline; no extra CSS tooling required for apps.
+
+## Adding a new app (checklist)
+
+1. Create `frontend/<AppName>/{index.jsx,<AppName>.jsx}` exporting `mount(el)`.
+2. Add folder to `package.json` `dev` and `build` scripts.
+3. Pin in `config/importmap.rb` as `apps/<alias>` → `apps/<AppName>/index.js`.
+4. Create mount file `app/javascript/yardareacalc.js`
+5. Pin mount file in `config/importmap.rb` as `pin "yardareacalc", to: "yardareacalc.js", preload: false`
+6. Import in `app/javascript/yardareacalc.js` and mount on a unique element id.
+7. Add the mount container to the relevant `.html.erb` template.
+8. add the `<%= javascript_import_module_tag "yardareacalc" %>` to the `.html.erb`
